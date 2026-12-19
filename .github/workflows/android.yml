@@ -1,0 +1,51 @@
+name: Build MY CHARTS APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download project
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Prepare project folders
+        run: |
+          mkdir -p app/src/main/java/com/mycharts/vatsim
+          mkdir -p app/src/main/assets
+          mkdir -p app/src/main/res/xml
+
+          cp AndroidManifest.xml app/src/main/AndroidManifest.xml
+          cp MainActivity.java app/src/main/java/com/mycharts/vatsim/
+          cp index.html app/src/main/assets/
+
+          cp "build (1).gradle" app/build.gradle
+          cp settings.gradle app/settings.gradle
+          cp gradle.properties app/../gradle.properties
+
+      - name: Build APK
+        run: gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MY-CHARTS-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
